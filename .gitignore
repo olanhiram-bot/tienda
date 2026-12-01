@@ -1,0 +1,49 @@
+# ---- Backend (Java / Maven) ----
+target/
+!.mvn/wrapper/maven-wrapper.jar
+*.class
+*.jar
+*.war
+*.log
+hs_err_pid*
+replay_pid*
+
+# ---- Frontend (Node / Vite) ----
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.local
+coverage/
+
+# ---- Entorno ----
+.env
+.env.*
+!.env.example
+*.pem
+
+# ---- IDE / SO ----
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+.apt_generated
+.springBeans
+.sts4-cache
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+.DS_Store
+Thumbs.db
+
+# ---- Docker ----
+*.pid
+
+# ---- Generado ----
+HELP.md
