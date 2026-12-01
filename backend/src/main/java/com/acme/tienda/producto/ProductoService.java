@@ -4,10 +4,15 @@ import com.acme.tienda.categoria.Categoria;
 import com.acme.tienda.categoria.CategoriaRepository;
 import com.acme.tienda.common.NotFoundException;
 import com.acme.tienda.common.PageResponse;
-import org.springframework.data.domain.Page;
+import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
 @Service
 public class ProductoService {
@@ -23,9 +28,24 @@ public class ProductoService {
     @Transactional(readOnly = true)
     public PageResponse<ProductoDtos.Response> buscar(String q, Long categoriaId, Boolean activo,
                                                       Pageable pageable) {
-        String filtro = (q == null || q.isBlank()) ? null : q.trim();
-        Page<Producto> page = productos.buscar(filtro, categoriaId, activo, pageable);
-        return PageResponse.of(page, ProductoDtos.Response::of);
+        // Se arma el predicado solo con los filtros presentes: pasar parametros nulos a
+        // Postgres rompe la inferencia de tipos (lower(bytea) no existe).
+        Specification<Producto> spec = (root, query, cb) -> {
+            List<Predicate> predicados = new ArrayList<>();
+            if (q != null && !q.isBlank()) {
+                predicados.add(cb.like(cb.lower(root.get("nombre")),
+                        "%" + q.trim().toLowerCase(Locale.ROOT) + "%"));
+            }
+            if (categoriaId != null) {
+                predicados.add(cb.equal(root.get("categoria").get("id"), categoriaId));
+            }
+            if (activo != null) {
+                predicados.add(cb.equal(root.get("activo"), activo));
+            }
+            return cb.and(predicados.toArray(Predicate[]::new));
+        };
+
+        return PageResponse.of(productos.findAll(spec, pageable), ProductoDtos.Response::of);
     }
 
     @Transactional(readOnly = true)
