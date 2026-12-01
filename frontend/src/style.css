@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+@theme {
+  --color-marca-50: oklch(0.97 0.02 275);
+  --color-marca-100: oklch(0.94 0.04 275);
+  --color-marca-500: oklch(0.58 0.19 275);
+  --color-marca-600: oklch(0.51 0.19 275);
+  --color-marca-700: oklch(0.44 0.17 275);
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  @apply bg-slate-50 text-slate-800 antialiased;
+}
+
+/* Transiciones suaves al aparecer contenido */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.15s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
