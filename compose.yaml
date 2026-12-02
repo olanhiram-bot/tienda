@@ -5,7 +5,7 @@ services:
     environment:
       POSTGRES_DB: tienda
       POSTGRES_USER: tienda
-      POSTGRES_PASSWORD: tienda
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-tienda}
     ports:
       - "5433:5432"
     volumes:
@@ -16,6 +16,39 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  api:
+    build: ./backend
+    container_name: tienda-api
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
+      DB_URL: jdbc:postgresql://db:5432/tienda
+      DB_USER: tienda
+      DB_PASSWORD: ${DB_PASSWORD:-tienda}
+      JWT_SECRET: ${JWT_SECRET:?defini JWT_SECRET con 32 caracteres o mas en el archivo .env}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+      PORT: 8082
+    ports:
+      - "8082:8082"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8082/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+  web:
+    build: ./frontend
+    container_name: tienda-web
+    ports:
+      - "8088:80"
+    depends_on:
+      api:
+        condition: service_started
 
 volumes:
   tienda-pgdata:
