@@ -1,0 +1,19 @@
+# Perfil de produccion. Sin secretos por defecto: si falta la variable, el
+# arranque falla con un mensaje que la nombra.
+
+server:
+  forward-headers-strategy: framework
+
+app:
+  jwt:
+    # Sin valor por defecto a proposito. ${JWT_SECRET} sin definir rompe el arranque.
+    secret: ${JWT_SECRET}
+  seed:
+    # Nunca crear el admin de demo en produccion (admin@tienda.local / admin1234).
+    enabled: false
+  cors:
+    allowed-origins: ${CORS_ORIGINS:}
+
+logging:
+  level:
+    org.hibernate.SQL: warn

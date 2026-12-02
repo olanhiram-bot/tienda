@@ -19,10 +19,20 @@ public class JwtConfig {
 
     @Bean
     SecretKey jwtSecretKey(JwtProperties props) {
-        byte[] bytes = props.secret().getBytes(StandardCharsets.UTF_8);
+        String secreto = props.secret();
+
+        // Un ${JWT_SECRET} sin definir no falla: Spring lo resuelve como el texto
+        // literal. Este es el primer punto donde se puede detectar.
+        if (secreto == null || secreto.isBlank() || secreto.startsWith("${")) {
+            throw new IllegalStateException(
+                    "JWT_SECRET no tiene valor resuelto (se leyo '" + secreto + "'). "
+                            + "Defini JWT_SECRET como variable de entorno con 32 caracteres o mas.");
+        }
+
+        byte[] bytes = secreto.getBytes(StandardCharsets.UTF_8);
         if (bytes.length < 32) {
             throw new IllegalStateException(
-                    "app.jwt.secret debe tener al menos 32 caracteres para HS256 (tiene " + bytes.length + ")");
+                    "JWT_SECRET debe tener al menos 32 caracteres para HS256 (tiene " + bytes.length + ")");
         }
         return new SecretKeySpec(bytes, "HmacSHA256");
     }
