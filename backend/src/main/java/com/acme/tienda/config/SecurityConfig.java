@@ -35,6 +35,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
                         .requestMatchers("/actuator/health/**", "/actuator/info").permitAll()
+                        // El contrato es publico: es la documentacion de la API.
+                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
+                        .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/productos/**", "/api/categorias/**")
                         .permitAll()
                         .requestMatchers("/api/productos/**", "/api/categorias/**").hasRole("ADMIN")

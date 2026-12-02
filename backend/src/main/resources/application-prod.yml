@@ -17,3 +17,8 @@ app:
 logging:
   level:
     org.hibernate.SQL: warn
+
+# La UI interactiva es de desarrollo. El contrato JSON sigue publicado.
+springdoc:
+  swagger-ui:
+    enabled: false
