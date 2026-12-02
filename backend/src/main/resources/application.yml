@@ -23,6 +23,11 @@ spring:
   jackson:
     default-property-inclusion: non_null
 
+  servlet:
+    multipart:
+      max-file-size: 3MB
+      max-request-size: 4MB
+
 server:
   port: ${PORT:8082}
 
@@ -36,6 +41,8 @@ app:
     allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
   seed:
     enabled: ${SEED_ENABLED:true}
+  imagenes:
+    directorio: ${IMAGENES_DIR:./uploads}
 
 management:
   endpoints:

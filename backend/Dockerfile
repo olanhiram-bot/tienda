@@ -22,6 +22,10 @@ RUN apt-get update \
  && groupadd --system --gid 1001 app \
  && useradd --system --uid 1001 --gid app app
 
+# El directorio existe en la imagen con dueno app: al montar un volumen nuevo,
+# Docker hereda este dueno. Sin esto el volumen queda de root y la app no puede escribir.
+RUN mkdir -p /app/uploads && chown -R app:app /app/uploads
+
 COPY --from=build /app/target/*.jar app.jar
 
 USER app

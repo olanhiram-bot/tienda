@@ -17,8 +17,26 @@ const sinStock = () => props.producto.stock === 0
 
 <template>
   <article
-    class="group flex flex-col rounded-xl border border-slate-200 bg-white p-4 transition hover:border-marca-500/40 hover:shadow-md"
+    class="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:border-marca-500/40 hover:shadow-md"
   >
+    <div class="aspect-[4/3] w-full bg-slate-100">
+      <img
+        v-if="producto.imagenUrl"
+        :src="producto.imagenUrl"
+        :alt="producto.nombre"
+        loading="lazy"
+        class="size-full object-cover"
+      />
+      <div v-else class="grid size-full place-items-center text-slate-300">
+        <svg class="size-10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path
+            d="M4 5a1 1 0 00-1 1v12a1 1 0 001 1h16a1 1 0 001-1V6a1 1 0 00-1-1H4zm1 12V7h14v10H5zm2-8h4v4H7V9z"
+          />
+        </svg>
+      </div>
+    </div>
+
+    <div class="flex flex-1 flex-col p-4">
     <div class="flex items-start justify-between gap-2">
       <h3 class="font-semibold leading-snug text-slate-900">{{ producto.nombre }}</h3>
       <span
@@ -66,6 +84,7 @@ const sinStock = () => props.producto.stock === 0
           Borrar
         </button>
       </div>
+    </div>
     </div>
   </article>
 </template>

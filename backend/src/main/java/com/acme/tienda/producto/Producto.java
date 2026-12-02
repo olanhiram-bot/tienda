@@ -40,6 +40,9 @@ public class Producto {
     @Column(nullable = false)
     private Boolean activo = Boolean.TRUE;
 
+    @Column(name = "imagen_url", length = 500)
+    private String imagenUrl;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "categoria_id")
     private Categoria categoria;
@@ -114,6 +117,14 @@ public class Producto {
 
     public void setActivo(Boolean activo) {
         this.activo = activo;
+    }
+
+    public String getImagenUrl() {
+        return imagenUrl;
+    }
+
+    public void setImagenUrl(String imagenUrl) {
+        this.imagenUrl = imagenUrl;
     }
 
     public Categoria getCategoria() {

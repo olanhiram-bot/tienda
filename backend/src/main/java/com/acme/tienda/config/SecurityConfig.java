@@ -38,7 +38,8 @@ public class SecurityConfig {
                         // El contrato es publico: es la documentacion de la API.
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
                         .permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/productos/**", "/api/categorias/**")
+                        .requestMatchers(HttpMethod.GET, "/api/productos/**", "/api/categorias/**",
+                                "/uploads/**")
                         .permitAll()
                         .requestMatchers("/api/productos/**", "/api/categorias/**").hasRole("ADMIN")
                         .anyRequest().authenticated())

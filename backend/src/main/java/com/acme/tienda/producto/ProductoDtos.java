@@ -20,7 +20,8 @@ public final class ProductoDtos {
             @NotNull @DecimalMin(value = "0.0", inclusive = true) BigDecimal precio,
             @NotNull @Min(0) Integer stock,
             Boolean activo,
-            Long categoriaId
+            Long categoriaId,
+            @Size(max = 500) String imagenUrl
     ) {
     }
 
@@ -31,6 +32,7 @@ public final class ProductoDtos {
             BigDecimal precio,
             Integer stock,
             Boolean activo,
+            String imagenUrl,
             Long categoriaId,
             String categoriaNombre,
             Instant creadoEn,
@@ -44,6 +46,7 @@ public final class ProductoDtos {
                     p.getPrecio(),
                     p.getStock(),
                     p.getActivo(),
+                    p.getImagenUrl(),
                     p.getCategoria() == null ? null : p.getCategoria().getId(),
                     p.getCategoria() == null ? null : p.getCategoria().getNombre(),
                     p.getCreadoEn(),

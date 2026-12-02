@@ -66,6 +66,9 @@ jobs:
       - name: Dependencias
         run: pnpm install --frozen-lockfile
 
+      - name: Tests
+        run: pnpm test
+
       # pnpm build corre vue-tsc antes de vite: un error de tipos rompe el job.
       - name: Typecheck y build
         run: pnpm build

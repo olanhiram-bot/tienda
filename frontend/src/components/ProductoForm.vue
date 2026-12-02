@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { reactive, ref, watch } from 'vue'
-import { api, ApiError } from '../lib/api'
+import { api, ApiError, subirArchivo } from '../lib/api'
 import type { CampoError, Categoria, Producto, ProductoPayload } from '../types'
 
 const props = defineProps<{
@@ -23,6 +23,38 @@ const form = reactive({
   activo: props.producto?.activo ?? true,
   categoriaId: props.producto?.categoriaId ?? null,
 })
+
+const archivo = ref<File | null>(null)
+const vistaPrevia = ref<string | null>(props.producto?.imagenUrl ?? null)
+const errorArchivo = ref<string | null>(null)
+
+const TIPOS = ['image/jpeg', 'image/png', 'image/webp']
+const MAX_BYTES = 2 * 1024 * 1024
+
+function elegirArchivo(evento: Event) {
+  const entrada = evento.target as HTMLInputElement
+  const elegido = entrada.files?.[0] ?? null
+  errorArchivo.value = null
+
+  if (!elegido) {
+    archivo.value = null
+    vistaPrevia.value = props.producto?.imagenUrl ?? null
+    return
+  }
+  if (!TIPOS.includes(elegido.type)) {
+    errorArchivo.value = 'Formato no soportado. Usá JPEG, PNG o WebP.'
+    entrada.value = ''
+    return
+  }
+  if (elegido.size > MAX_BYTES) {
+    errorArchivo.value = 'La imagen supera los 2 MB.'
+    entrada.value = ''
+    return
+  }
+
+  archivo.value = elegido
+  vistaPrevia.value = URL.createObjectURL(elegido)
+}
 
 const guardando = ref(false)
 const errorGeneral = ref<string | null>(null)
@@ -51,12 +83,18 @@ async function guardar() {
     stock: Number(form.stock),
     activo: form.activo,
     categoriaId: form.categoriaId === null ? null : Number(form.categoriaId),
+    imagenUrl: props.producto?.imagenUrl ?? null,
   }
 
   try {
-    const guardado = props.producto
+    let guardado = props.producto
       ? await api.put<Producto>(`/productos/${props.producto.id}`, payload)
       : await api.post<Producto>('/productos', payload)
+
+    if (archivo.value) {
+      guardado = await subirArchivo<Producto>(`/productos/${guardado.id}/imagen`, archivo.value)
+    }
+
     emit('guardado', guardado)
   } catch (e) {
     if (e instanceof ApiError) {
@@ -185,6 +223,29 @@ async function guardar() {
             <option :value="null">Sin categoría</option>
             <option v-for="c in categorias" :key="c.id" :value="c.id">{{ c.nombre }}</option>
           </select>
+        </div>
+
+        <div>
+          <label class="mb-1 block text-sm font-medium text-slate-700" for="imagen">Imagen</label>
+          <div class="flex items-center gap-3">
+            <div class="size-16 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
+              <img
+                v-if="vistaPrevia"
+                :src="vistaPrevia"
+                alt="Vista previa"
+                class="size-full object-cover"
+              />
+            </div>
+            <input
+              id="imagen"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              class="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-200"
+              @change="elegirArchivo"
+            />
+          </div>
+          <p v-if="errorArchivo" class="mt-1 text-xs text-red-600">{{ errorArchivo }}</p>
+          <p v-else class="mt-1 text-xs text-slate-400">JPEG, PNG o WebP. Máximo 2 MB.</p>
         </div>
 
         <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-700">

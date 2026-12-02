@@ -72,6 +72,32 @@ async function request<T>(path: string, opciones: Opciones = {}): Promise<T> {
   return data as T
 }
 
+/**
+ * Sube un archivo con multipart. No fija Content-Type: el navegador agrega el
+ * boundary que corresponde.
+ */
+export async function subirArchivo<T>(path: string, archivo: File): Promise<T> {
+  const datos = new FormData()
+  datos.append('archivo', archivo)
+
+  const token = localStorage.getItem(TOKEN_KEY)
+  const headers: Record<string, string> = {}
+  if (token) headers['Authorization'] = `Bearer ${token}`
+
+  const res = await fetch(`${API_BASE}${path}`, { method: 'POST', headers, body: datos })
+
+  const texto = await res.text()
+  const cuerpo = texto ? (JSON.parse(texto) as unknown) : null
+
+  if (!res.ok) {
+    const err = (cuerpo ?? {}) as Partial<ApiErrorBody>
+    if (res.status === 401) window.dispatchEvent(new CustomEvent('auth:expirada'))
+    throw new ApiError(res.status, err.error ?? 'ERROR', err.message ?? `Error ${res.status}`)
+  }
+
+  return cuerpo as T
+}
+
 export const api = {
   get: <T>(path: string, auth = true) => request<T>(path, { auth }),
   post: <T>(path: string, body?: unknown, auth = true) =>

@@ -29,8 +29,11 @@ services:
       BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
       BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
       PORT: 8082
+      IMAGENES_DIR: /app/uploads
     ports:
       - "8082:8082"
+    volumes:
+      - tienda-uploads:/app/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -52,3 +55,4 @@ services:
 
 volumes:
   tienda-pgdata:
+  tienda-uploads:

@@ -4,9 +4,11 @@ import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -72,6 +74,44 @@ class ProductoIntegrationTest extends BaseIntegrationTest {
                                 {"nombre": "Prohibido", "precio": 10, "stock": 1}
                                 """))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("subir una imagen guarda la url y queda accesible")
+    void subirImagenDeProducto() throws Exception {
+        String token = tokenAdmin();
+        long id = crearProducto(token, "Con imagen " + sufijo(), "2");
+
+        MockMultipartFile foto = new MockMultipartFile(
+                "archivo", "foto.png", "image/png", "png-falso".getBytes());
+
+        String respuesta = mockMvc.perform(multipart("/api/productos/" + id + "/imagen")
+                        .file(foto)
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.imagenUrl").value(org.hamcrest.Matchers.startsWith("/uploads/")))
+                .andReturn().getResponse().getContentAsString();
+
+        String url = JsonPath.read(respuesta, "$.imagenUrl");
+        assertThat(url).endsWith(".png");
+
+        mockMvc.perform(get(url))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("subir un formato no soportado devuelve 415")
+    void subirFormatoNoSoportadoDevuelve415() throws Exception {
+        String token = tokenAdmin();
+        long id = crearProducto(token, "Sin imagen " + sufijo(), "1");
+
+        MockMultipartFile archivo = new MockMultipartFile(
+                "archivo", "notas.txt", "text/plain", "hola".getBytes());
+
+        mockMvc.perform(multipart("/api/productos/" + id + "/imagen")
+                        .file(archivo)
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isUnsupportedMediaType());
     }
 
     @Test

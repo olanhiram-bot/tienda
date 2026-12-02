@@ -70,6 +70,13 @@ public class ProductoService {
     }
 
     @Transactional
+    public ProductoDtos.Response cambiarImagen(Long id, String imagenUrl) {
+        Producto producto = buscar(id);
+        producto.setImagenUrl(imagenUrl);
+        return ProductoDtos.Response.of(productos.saveAndFlush(producto));
+    }
+
+    @Transactional
     public void eliminar(Long id) {
         productos.delete(buscar(id));
     }
@@ -80,6 +87,7 @@ public class ProductoService {
         producto.setPrecio(req.precio());
         producto.setStock(req.stock());
         producto.setActivo(req.activo() == null ? Boolean.TRUE : req.activo());
+        producto.setImagenUrl(req.imagenUrl());
         producto.setCategoria(resolverCategoria(req.categoriaId()));
     }
 

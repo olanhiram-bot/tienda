@@ -27,6 +27,7 @@ export interface Producto {
   precio: number
   stock: number
   activo: boolean
+  imagenUrl?: string
   categoriaId?: number
   categoriaNombre?: string
   creadoEn: string
@@ -40,6 +41,7 @@ export interface ProductoPayload {
   stock: number
   activo: boolean
   categoriaId: number | null
+  imagenUrl: string | null
 }
 
 export interface Pagina<T> {
