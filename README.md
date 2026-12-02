@@ -115,11 +115,11 @@ actualización y el limitador de login.
 
 `.github/workflows/ci.yml` corre en cada pull request a `main`:
 
-- `backend (build + tests)`: `./mvnw -B verify`
-- `frontend (typecheck + build)`: `pnpm install --frozen-lockfile` y `pnpm build`
+- `backend (build + tests)`: `./mvnw -B verify` (15 tests con Testcontainers)
+- `frontend (typecheck + build)`: `pnpm install --frozen-lockfile`, `pnpm test` y `pnpm build` (28 tests)
 
-Los checks todavía no son obligatorios para el merge: branch protection no está
-disponible en repositorios privados con el plan actual.
+Ambos checks son **obligatorios** para mergear a `main`, con la rama actualizada
+antes del merge (`strict`). Un pull request con un check en rojo no se puede mergear.
 
 ## Variables de entorno
 
@@ -167,3 +167,7 @@ frontend/src/
   posterior del mismo registro.
 - `ProductoService.actualizar` hace `saveAndFlush` antes de mapear el DTO: `@PreUpdate`
   corre en el flush, así que mapear antes devolvía el timestamp anterior.
+
+## Licencia
+
+MIT. Ver [LICENSE](LICENSE).
