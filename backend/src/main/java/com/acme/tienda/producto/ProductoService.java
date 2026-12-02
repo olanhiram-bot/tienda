@@ -64,7 +64,9 @@ public class ProductoService {
     public ProductoDtos.Response actualizar(Long id, ProductoDtos.Request req) {
         Producto producto = buscar(id);
         aplicar(producto, req);
-        return ProductoDtos.Response.of(producto);
+        // El flush dispara @PreUpdate. Sin esto el DTO se mapea antes de que el
+        // timestamp nuevo exista y la respuesta devuelve el valor anterior.
+        return ProductoDtos.Response.of(productos.saveAndFlush(producto));
     }
 
     @Transactional

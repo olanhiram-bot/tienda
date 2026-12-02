@@ -15,6 +15,7 @@ import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 @Entity
 @Table(name = "productos")
@@ -51,7 +52,7 @@ public class Producto {
 
     @PrePersist
     void prePersist() {
-        Instant ahora = Instant.now();
+        Instant ahora = ahoraLegible();
         if (creadoEn == null) {
             creadoEn = ahora;
         }
@@ -60,7 +61,15 @@ public class Producto {
 
     @PreUpdate
     void preUpdate() {
-        actualizadoEn = Instant.now();
+        actualizadoEn = ahoraLegible();
+    }
+
+    /**
+     * Postgres guarda microsegundos. Sin truncar, la respuesta en memoria trae
+     * nanosegundos y no coincide con la lectura posterior del mismo registro.
+     */
+    private static Instant ahoraLegible() {
+        return Instant.now().truncatedTo(ChronoUnit.MICROS);
     }
 
     public Long getId() {
