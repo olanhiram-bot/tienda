@@ -14,8 +14,9 @@ docker compose up -d --build
 ```
 
 - Catálogo: http://localhost:8088
-- API a través del mismo origen: http://localhost:8088/api/productos
-- Contrato OpenAPI: http://localhost:8088/api/../v3/api-docs → http://localhost:8082/v3/api-docs
+- API en el mismo origen: http://localhost:8088/api/productos
+- Contrato OpenAPI: http://localhost:8088/v3/api-docs
+- Salud de la API: http://localhost:8088/actuator/health
 
 El servicio `api` corre con el perfil `prod`. Si falta `JWT_SECRET`, el arranque falla y
 el mensaje nombra la variable.
