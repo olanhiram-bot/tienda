@@ -11,6 +11,12 @@ const router = createRouter({
       component: ProductosView,
     },
     {
+      path: '/categorias',
+      name: 'categorias',
+      component: () => import('../views/CategoriasView.vue'),
+      meta: { requiereAdmin: true },
+    },
+    {
       path: '/login',
       name: 'login',
       component: () => import('../views/LoginView.vue'),
@@ -31,6 +37,10 @@ const router = createRouter({
 
 router.beforeEach((to) => {
   const auth = useAuthStore()
+
+  if (to.meta.requiereAdmin && !auth.esAdmin) {
+    return { name: 'productos' }
+  }
 
   if (to.meta.soloInvitados && auth.autenticado) {
     return { name: 'productos' }
